@@ -325,8 +325,8 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
 };
-const SUBJECTS = ['Toán','Ngữ văn','Tiếng Anh','Khoa học tự nhiên','Lịch sử và Địa lí','Tin học','Giáo dục công dân','Công nghệ','Khác'];
-const subjColor = s => ({'Toán':'--s1','Khoa học tự nhiên':'--s2','Tiếng Anh':'--s3','Lịch sử và Địa lí':'--s4'}[s] || '--s5');
+const SUBJECTS = ['Toán','Ngữ văn','Tiếng Anh','Ngoại ngữ 2','Khoa học tự nhiên','Vật lí','Hóa học','Sinh học','Lịch sử và Địa lí','Lịch sử','Địa lí','Giáo dục công dân','Tin học','Công nghệ','Giáo dục thể chất','Âm nhạc','Mĩ thuật','Hoạt động trải nghiệm, hướng nghiệp','Nội dung giáo dục địa phương','Khác'];
+const subjColor = s => ({'Toán':'--s1','Khoa học tự nhiên':'--s2','Tiếng Anh':'--s3','Lịch sử và Địa lí':'--s4'}[s] || '--s' + (1 + [...String(s)].reduce((a, c) => a + c.charCodeAt(0), 0) % 5));
 
 const SAMPLES = [
   {id:'s-toan8', sample:1, title:'Tứ giác – Hình học 8', subject:'Toán', grade:'8', qs:[
@@ -402,7 +402,7 @@ function viewLib() {
   const subs = ['Tất cả', ...new Set(S.quizzes.map(q => q.subject))];
   const kw = S.search.trim().toLowerCase();
   const list = S.quizzes.filter(q => (S.subject === 'Tất cả' || q.subject === S.subject) && (!kw || (q.title + ' ' + q.subject).toLowerCase().includes(kw)));
-  return backupBanner() + `
+  return backupBanner() + guideBanner() + `
   <section class="card composer">
     <div class="cmp-top"><div class="avatar">GV</div><button class="cmp-input" data-act="new">Thầy cô muốn tạo bộ câu hỏi nào hôm nay?</button></div>
     <div class="cmp-actions">
@@ -551,19 +551,60 @@ function viewImport() {
   </section>`;
 }
 function viewHelp() {
-  return `<section class="card qedit">
-    <h2>Hướng dẫn nhanh cho thầy cô</h2>
-    <h3>1. Soạn câu hỏi</h3>
-    <ol class="steps"><li>Bấm <b>Tạo bộ câu hỏi</b>, gõ từng câu hoặc dán nhiều dòng từ Excel.</li><li>Mỗi câu có 2–4 đáp án, chọn ô tròn ở đáp án đúng, đặt thời gian và lời giải thích.</li><li>Bấm <b>Lưu</b>. Bộ câu hỏi được lưu trên trình duyệt của máy này; dùng <b>Lấy mã chia sẻ</b> để sao lưu hoặc chuyển sang máy khác.</li></ol>
-    <h3>2. Thi đấu trên lớp</h3>
-    <ol class="steps"><li>Bấm <b>Thi đấu</b> ở bộ câu hỏi và chọn cách chơi.</li><li><b>Học sinh dùng điện thoại:</b> màn hình hiện mã PIN. Học sinh mở cùng đường link trang này, bấm <b>Vào phòng</b>, nhập PIN và tên.</li><li><b>Chia đội trên một màn hình:</b> chỉ cần máy chiếu. Các đội giơ bảng đáp án; sau khi hiện đáp án, thầy cô bấm tên các đội đúng theo thứ tự giơ bảng (đội nhanh nhất được nhiều điểm nhất).</li></ol>
-    <h3>3. Cách tính điểm</h3>
-    <ol class="steps"><li>Trả lời đúng: 600 điểm, cộng thêm tối đa 400 điểm nếu trả lời nhanh.</li><li>Chuỗi đúng liên tiếp: +50 mỗi câu, tối đa +250.</li><li>Quyền trợ giúp <b>Nhân đôi</b> và <b>50:50</b>: mỗi học sinh dùng được 1 lần mỗi trận.</li><li>Nếu học sinh chọn tổ khi vào phòng, bảng xếp hạng có thêm <b>điểm theo tổ</b> (điểm trung bình của các bạn trong tổ, để tổ đông người không bị lợi).</li><li>Hết trận, mỗi em bấm <b>Gỡ điểm</b> để luyện lại riêng những câu mình làm sai.</li></ol>
-    <h3>4. Tự luyện và thẻ nhớ</h3>
-    <ol class="steps"><li><b>Tự luyện</b>: câu hỏi xáo trộn, có giải thích sau mỗi câu, đúng 3 câu liên tiếp được tặng thêm quyền trợ giúp, cuối bài xem lại và làm lại câu sai.</li><li><b>Thẻ nhớ</b>: bấm vào thẻ (hoặc phím cách) để lật, phím mũi tên để chuyển thẻ.</li></ol>
-    <h3>5. Báo cáo, ôn tập không xếp hạng và sao lưu</h3>
-    <ol class="steps"><li>Khi chia đội, tick <b>Ôn tập, không xếp hạng</b> để chỉ ghi nhận đội đúng, không tính điểm; tick <b>Không tính giờ</b> nếu cần thêm thời gian.</li><li>Sau mỗi ván, mục <b>Báo cáo sau ván</b> cho biết câu nào cả lớp cần ôn lại. Báo cáo chỉ lưu số liệu tổng hợp, không lưu tên học sinh.</li><li>Ở ô <i>Kiểu hiểu sai</i> của từng đáp án nhiễu, thầy cô ghi nhận định (VD: nhầm lọc với xóa). Báo cáo sẽ nêu nhận định đó như <b>giả thuyết cần kiểm chứng</b>, không phải kết luận.</li><li>Dữ liệu chỉ nằm trên trình duyệt của máy; hãy vào <b>Sao lưu / khôi phục</b> tải file sao lưu định kỳ.</li></ol>
-  </section>`;
+  const sec = (title, body, open) => `<details class="card qedit" ${open ? 'open' : ''}><summary style="cursor:pointer;font-size:17px;font-weight:700">${title}</summary><div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">${body}</div></details>`;
+  return `
+  <section class="card qedit">
+    <h2>Hướng dẫn sử dụng cho giáo viên</h2>
+    <p style="margin:0">Đấu Trường Lớp Học là công cụ để <b>ôn tập và kiểm tra nhanh trong lớp</b> bằng các câu hỏi trắc nghiệm A, B, C, D. Thầy cô chiếu câu hỏi lên màn hình, học sinh trả lời, sau đó xem đáp án, lời giải và báo cáo những câu cả lớp còn sai. Không cần cài đặt hay đăng ký tài khoản.</p>
+    <div class="panel"><b>Trước khi bắt đầu, thầy cô cần biết 3 điều:</b>
+      <ol class="steps"><li><b>Máy tính nối máy chiếu</b> là thiết bị chính. Học sinh <b>không cần điện thoại</b>: các đội dùng bảng nhỏ ghi A, B, C, D (giấy hoặc bảng con).</li><li>Bộ câu hỏi lưu ngay trên <b>trình duyệt của máy này</b>. Máy khác sẽ không thấy; hãy dùng mục “Sao lưu / khôi phục” để chuyển hoặc giữ an toàn.</li><li>Chế độ <b>học sinh trả lời bằng điện thoại (mã PIN) chưa dùng được</b> ở phiên bản này. Hiện nay hãy dùng “Chia đội trên một màn hình”.</li></ol></div>
+  </section>
+  ${sec('A. Thử ngay trong 5 phút', `
+    <ol class="steps">
+      <li>Ở trang <b>Thư viện</b>, chọn bộ mẫu <b>Tin học 8 – Lọc dữ liệu</b> (hoặc bộ môn khác có thẻ “Mẫu”).</li>
+      <li>Bấm nút xanh <b>Thi đấu</b> → chọn <b>Chia đội trên một màn hình</b>.</li>
+      <li>Chọn số đội (ví dụ 4), gõ tên đội, tick <b>Ôn tập, không xếp hạng</b> nếu chỉ muốn ôn → bấm <b>Bắt đầu</b>.</li>
+      <li>Mỗi câu: màn hình hiện câu hỏi và 4 đáp án. Các đội bàn bạc và ghi đáp án vào bảng. Khi sẵn sàng, bấm <b>Hiện đáp án</b>.</li>
+      <li>Thầy cô bấm tên các đội trả lời đúng, rồi bấm <b>Câu tiếp theo</b> (hoặc <b>Bảng xếp hạng</b> nếu có tính điểm).</li>
+      <li>Hết bộ câu hỏi, bấm <b>Xem báo cáo</b> để biết câu nào cả lớp hay sai.</li>
+    </ol>`, true)}
+  ${sec('B. Cách tổ chức một tiết chơi trên lớp (chia đội)', `
+    <h3>Chuẩn bị</h3>
+    <ul class="steps"><li>Máy tính nối máy chiếu hoặc tivi, mở trang này.</li><li>Chia lớp thành 2–8 đội. Mỗi đội một bảng nhỏ hoặc tờ giấy để ghi A, B, C, D.</li><li>Chọn bộ câu hỏi từ 5 đến 10 câu cho khoảng 10–15 phút.</li></ul>
+    <h3>Diễn biến mỗi câu</h3>
+    <ol class="steps"><li><b>Hiện câu hỏi</b>: có đồng hồ đếm ngược (trừ khi tick “Không tính giờ”). Học sinh đọc, bàn bạc, ghi đáp án.</li><li><b>Giơ bảng đồng thời</b>: thầy cô nói “1, 2, 3, giơ!” để các đội không nhìn nhau. Thầy cô để ý đội nào giơ nhanh nhất.</li><li>Bấm <b>Hiện đáp án</b>: màn hình hiện đáp án đúng và lời giải thích. Thầy cô giảng thêm nếu cần.</li><li>Bấm tên <b>các đội trả lời đúng theo thứ tự giơ bảng</b>: đội đầu 1.000 điểm, đội sau lần lượt ít hơn 100 điểm, thấp nhất 500 điểm. Bấm nhầm thì bấm lại tên đội đó để bỏ.</li><li>Bấm <b>Bảng xếp hạng</b> rồi <b>Câu tiếp theo</b>.</li></ol>
+    <h3>Chế độ ôn tập không xếp hạng</h3>
+    <p style="margin:0">Khi tick <b>Ôn tập, không xếp hạng</b>, thầy cô chỉ đánh dấu đội đúng. Không có điểm, không có bảng xếp hạng; cuối ván hiện “Đúng bao nhiêu câu” của từng đội. Phù hợp khi ôn bài, khởi động đầu giờ, hoặc lớp có em dễ áp lực. Tick <b>Không tính giờ</b> nếu muốn các em có thêm thời gian suy nghĩ.</p>`)}
+  ${sec('C. Học sinh tự luyện và thẻ nhớ', `
+    <ul class="steps"><li><b>Tự luyện</b>: mỗi em làm một mình trên máy tính hoặc điện thoại. Câu hỏi xáo trộn thứ tự, có giải thích sau mỗi câu. Có 3 quyền trợ giúp (50:50, Nhân đôi điểm, Thêm 10 giây); trả lời đúng liên tiếp 3 câu được tặng thêm. Cuối bài có thể <b>làm lại các câu sai</b>.</li><li><b>Thẻ nhớ</b>: mặt trước là câu hỏi, bấm vào thẻ để lật xem đáp án. Dùng phím cách để lật, mũi tên trái/phải để chuyển thẻ.</li><li>Thầy cô có thể gửi đường link trang này cho học sinh ôn ở nhà. Bộ câu hỏi cần được chia sẻ bằng <b>mã chia sẻ</b> (xem mục D).</li></ul>`)}
+  ${sec('D. Tạo bộ câu hỏi của riêng thầy cô', `
+    <h3>Cách 1: Gõ trực tiếp</h3>
+    <ol class="steps"><li>Bấm <b>Tạo bộ câu hỏi</b>. Nhập tên bộ, chọn môn học và lớp.</li><li>Với mỗi câu: gõ nội dung, gõ 2–4 đáp án, <b>bấm vào ô tròn bên cạnh đáp án đúng</b>, chọn thời gian trả lời, và (nên có) lời giải thích.</li><li>Bấm <b>Thêm câu hỏi</b> để thêm câu mới; <b>Nhân bản</b> để sao chép một câu rồi sửa lại.</li><li>Bấm <b>Lưu bộ câu hỏi</b>. Chưa lưu thì chưa có trong thư viện.</li></ol>
+    <h3>Cách 2: Dán từ Excel</h3>
+    <p style="margin:0">Soạn trong Excel các cột theo thứ tự: <b>Câu hỏi | Đáp án A | Đáp án B | Đáp án C | Đáp án D | Đáp án đúng (A, B, C hoặc D) | Thời gian (giây) | Giải thích</b>. Bôi đen các dòng, sao chép, rồi dán vào ô “Nhập nhanh từ Excel” → bấm <b>Thêm các câu đã dán</b>. Cột thời gian và giải thích có thể bỏ trống. Chỉ có A và B là câu Đúng/Sai.</p>
+    <h3>Thêm hình ảnh và công thức</h3>
+    <ul class="steps"><li><b>Hình ảnh</b>: bấm “Thêm hình” ở từng câu. Hình hiện trên màn chiếu (không hiện trên điện thoại học sinh).</li><li><b>Công thức đơn giản</b>: gõ <code>x^2</code> cho x bình phương, <code>H_2O</code> cho chỉ số dưới, <code>\\frac{1}{2}</code> cho phân số, <code>\\sqrt{x}</code> cho căn, và <code>\\pi \\times \\le \\ge \\neq</code> cho các ký hiệu π × ≤ ≥ ≠.</li></ul>
+    <h3>Ghi “kiểu hiểu sai” (không bắt buộc nhưng rất hữu ích)</h3>
+    <p style="margin:0">Mở mục “Kiểu hiểu sai của từng đáp án nhiễu” và ghi mỗi đáp án sai phản ánh cách hiểu nào. Ví dụ đáp án “Bị xóa khỏi bảng tính” → “Nhầm lọc với xóa dữ liệu”. Sau ván, báo cáo sẽ nêu kiểu hiểu sai của đáp án sai được chọn nhiều nhất, <b>như một gợi ý cần kiểm chứng</b>, không phải kết luận.</p>
+    <h3>Mẹo soạn câu hỏi tốt</h3>
+    <ul class="steps"><li>Mỗi câu chỉ hỏi một ý. Đáp án sai nên là những nhầm lẫn học sinh hay mắc, không phải đáp án vô lý.</li><li>Thời gian: 15–20 giây cho câu nhớ, 30–45 giây cho câu cần suy luận.</li><li>Nên ghi lời giải thích ngắn: chính khoảnh khắc xem đáp án là lúc học sinh hiểu bài nhất.</li></ul>`)}
+  ${sec('E. Xem báo cáo sau ván', `
+    <ul class="steps"><li>Mở mục <b>Báo cáo sau ván</b> ở menu bên trái (hoặc bấm “Xem báo cáo” khi kết thúc ván).</li><li>Báo cáo cho biết: <b>tỷ lệ đúng của từng câu</b>, số đội hoặc số bạn chọn từng đáp án, và danh sách <b>câu cần ôn lại</b> (dưới 50% đúng).</li><li>Báo cáo <b>không lưu tên học sinh</b>, chỉ lưu số liệu tổng hợp. Bấm <b>Xuất CSV</b> để mở bằng Excel.</li><li>Cách dùng: nhìn các câu đỏ, ôn lại đúng những nội dung đó ở đầu tiết sau. Với chế độ chia đội, báo cáo cho biết có bao nhiêu đội đúng mỗi câu (không biết từng đáp án các đội chọn).</li></ul>`)}
+  ${sec('F. Điểm số được tính thế nào', `
+    <ul class="steps"><li><b>Chia đội:</b> đội đúng thứ nhất 1.000 điểm, mỗi đội sau ít hơn 100 điểm, thấp nhất 500 điểm. Đội sai không có điểm.</li><li><b>Tự luyện:</b> đúng được 600 điểm cộng tối đa 400 điểm thưởng nhanh (nếu có tính giờ); chuỗi đúng liên tiếp cộng thêm 50 điểm mỗi câu, tối đa 250.</li><li>Điểm chỉ để tạo không khí thi đua. Thầy cô <b>không nên dùng làm điểm chính thức</b>.</li></ul>`)}
+  ${sec('G. Lưu, sao lưu và chuyển sang máy khác', `
+    <ul class="steps"><li>Bộ câu hỏi và báo cáo được lưu ngay trên trình duyệt. <b>Nếu xóa dữ liệu duyệt web hoặc dùng chế độ ẩn danh, dữ liệu sẽ mất.</b></li><li>Vào <b>Sao lưu / khôi phục</b> → <b>Tải file sao lưu</b>, cất file vào Zalo, Google Drive hoặc USB. Làm khoảng 2 tuần một lần.</li><li>Chuyển sang máy khác: vào <b>Sao lưu / khôi phục</b> trên máy mới → <b>Chọn file để khôi phục</b> → <b>Thêm vào thư viện hiện có</b>. Không có gì bị ghi đè nếu thầy cô chọn “Thêm vào”.</li><li>Gửi một bộ cho đồng nghiệp: bấm <b>Lấy mã chia sẻ</b> ở bộ đó, gửi mã qua Zalo. Người nhận vào <b>Nhận mã bộ câu hỏi</b> và dán vào. Mã chia sẻ không kèm hình ảnh.</li></ul>`)}
+  ${sec('H. Câu hỏi thường gặp', `
+    <ul class="steps">
+      <li><b>Bấm nhầm đội đúng?</b> Bấm lại vào tên đội để bỏ chọn.</li>
+      <li><b>Muốn thoát giữa ván?</b> Bấm “Thoát” hai lần liên tiếp (để tránh bấm nhầm). Với chia đội, các câu đã hiện đáp án vẫn được lưu vào báo cáo; với Tự luyện, chỉ lưu khi làm xong cả bài.</li>
+      <li><b>Mở trang lên bị mờ đen?</b> Bấm Ctrl+F5 để tải lại bản mới nhất.</li>
+      <li><b>Dùng được trên điện thoại không?</b> Được cho Tự luyện và Thẻ nhớ. Chia đội nên dùng máy tính nối máy chiếu.</li>
+      <li><b>Có cần Internet không?</b> Cần để mở trang lần đầu. Sau đó có thể dùng khi mạng yếu, nhưng nên mở trang trước giờ dạy.</li>
+      <li><b>Môn nào dùng được?</b> Mọi môn học ở THCS. Chọn môn khi tạo bộ câu hỏi; nếu không thấy môn cần dùng, chọn “Khác”.</li>
+      <li><b>Chế độ phòng điện thoại (mã PIN)?</b> Chưa có ở phiên bản này. Hiện dùng “Chia đội trên một màn hình”.</li>
+    </ul>`)}
+  `;
 }
 
 /* ---------- Màn chơi chung ---------- */
@@ -1065,6 +1106,7 @@ const ACT = {
     if (live && !S.exitArm) { S.exitArm = true; renderStage(); clearTimeout(ACT.exit.h); ACT.exit.h = setTimeout(() => { S.exitArm = false; if (S.stage) renderStage(); }, 3000); return; }
     S.exitArm = false;
     if (S.stage === 'host') hostExit();
+    if (S.stage === 'teams') teamsReport();
     if (S.stage === 'player') playerExit();
     TM = PR = FC = null; closeStage();
   }
@@ -1268,6 +1310,14 @@ Object.assign(ACT, {
     if (RESTORE.quizzes.length) S.quizzes = RESTORE.quizzes;
     REPORTS = RESTORE.reports; save(); store.set(REP_KEY, REPORTS); toast('Đã khôi phục.'); RESTORE = null; render();
   }
+});
+function guideBanner() {
+  if (S.guideSeen || store.get('dtlh.guideSeen', false)) return '';
+  return `<div class="card" style="padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:2px solid var(--fb)"><span style="flex:1;min-width:240px"><b>Lần đầu dùng?</b> Thầy cô xem hướng dẫn 5 phút: cách chơi trên lớp, cách tạo câu hỏi và xem báo cáo.</span><button class="btn primary sm" data-act="guideOpen">Xem hướng dẫn</button><button class="btn sm" data-act="guideHide">Để sau</button></div>`;
+}
+Object.assign(ACT, {
+  guideOpen: () => { S.guideSeen = true; store.set('dtlh.guideSeen', true); S.view = 'help'; S.rep = null; render(); window.scrollTo(0, 0); },
+  guideHide: () => { S.guideSeen = true; store.set('dtlh.guideSeen', true); render(); }
 });
 function teamInputs(n) { return Array.from({length: n}, (_, i) => `<input class="in" id="tm-${i}" maxlength="20" value="Tổ ${i + 1}" aria-label="Tên đội ${i + 1}">`).join(''); }
 
